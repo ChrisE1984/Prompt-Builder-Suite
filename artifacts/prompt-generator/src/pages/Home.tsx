@@ -3,6 +3,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChatPromptBuilder } from "@/components/ChatPromptBuilder";
 import { ImagePromptBuilder } from "@/components/ImagePromptBuilder";
 import { CodingPromptBuilder } from "@/components/CodingPromptBuilder";
+import { VideoPromptBuilder } from "@/components/VideoPromptBuilder";
 import { useTheme } from "@/components/theme-provider";
 import { Moon, Sun, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export default function Home() {
           <Button 
             variant="ghost" 
             size="icon"
+            data-testid="button-theme-toggle"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           >
             {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
@@ -38,21 +40,31 @@ export default function Home() {
               <TabsList className="bg-transparent space-x-2">
                 <TabsTrigger 
                   value="chat" 
+                  data-testid="tab-chat"
                   className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-full px-6"
                 >
                   Chat
                 </TabsTrigger>
                 <TabsTrigger 
                   value="images" 
+                  data-testid="tab-images"
                   className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-full px-6"
                 >
                   Images
                 </TabsTrigger>
                 <TabsTrigger 
                   value="coding" 
+                  data-testid="tab-coding"
                   className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-full px-6"
                 >
                   Coding
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="video" 
+                  data-testid="tab-video"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-full px-6"
+                >
+                  Video
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -67,6 +79,9 @@ export default function Home() {
             </TabsContent>
             <TabsContent value="coding" className="m-0 border-none outline-none h-full">
               <CodingPromptBuilder />
+            </TabsContent>
+            <TabsContent value="video" className="m-0 border-none outline-none h-full">
+              <VideoPromptBuilder />
             </TabsContent>
           </div>
         </Tabs>

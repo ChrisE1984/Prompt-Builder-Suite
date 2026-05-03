@@ -3,7 +3,6 @@ import { PromptPreview } from "./PromptPreview";
 import { videoTemplates } from "@/data/videoTemplates";
 import { Card } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -64,49 +63,111 @@ const cameraBodies = [
   "Canon EOS C300 Mark III",
   "Panavision DXL2",
   "Panasonic S5 II",
+  "Nikon Z9 — mirrorless hybrid",
+  "GoPro Hero 12 — action / POV",
+  "DJI Ronin 4D — integrated gimbal",
 ];
 
-const lensTypes = [
-  "Spherical",
-  "Anamorphic 1.33x",
-  "Anamorphic 1.5x",
-  "Anamorphic 2x",
-  "Ultra Panavision 2.39x",
-  "Vintage / classic spherical",
-  "Vintage anamorphic (flare-heavy)",
+// Grouped lens types
+const lensTypeGroups = [
+  {
+    label: "Spherical — Cinema",
+    items: [
+      "Cooke S7/i — warm, organic 'Cooke look'",
+      "Zeiss Master Prime — clinical sharpness, low flare",
+      "Leica Summilux-C — smooth rendering, beautiful bokeh",
+      "ARRI Signature Prime — modern neutral cinema",
+      "Panavision Primo — classic neutral Hollywood",
+      "Sigma Cine Full Frame — high contrast modern",
+      "Canon Sumire Prime — gentle rendering, cine tuned",
+      "Fujinon Premista — large format, minimal distortion",
+    ]
+  },
+  {
+    label: "Spherical — Vintage / Character",
+    items: [
+      "Cooke Speed Panchro (1930s) — vintage warmth, swirly falloff",
+      "Zeiss Super Speed (1970s) — glow wide open, period look",
+      "Leica R — warm, slightly veiled, vintage color",
+      "Canon K35 — warm rendering, used in Star Wars",
+      "Kowa Cine Prominar — sharp center, soft edges",
+      "Panavision C-Series vintage — older Hollywood look",
+    ]
+  },
+  {
+    label: "Anamorphic — Cinema",
+    items: [
+      "Panavision Ultra Panavision 70 — 2.76:1 extreme scope",
+      "ARRI Master Anamorphic 2x — clinical, minimal character",
+      "Panavision Primo Anamorphic 2x — classic scope look",
+      "Cooke Anamorphic/i 2x — warm Cooke rendering, scope",
+      "Leica Thalia Anamorphic 1.5x — large format, natural",
+      "Atlas Orion Anamorphic 2x — blue flare, modern",
+      "Caldwell Chameleon 1.5x — oval bokeh, vintage flare",
+    ]
+  },
+  {
+    label: "Anamorphic — Vintage / Character",
+    items: [
+      "Hawk V-Series Vintage '74 2x — heavy character, streak flares",
+      "Kowa Anamorphic 2x — classic 1960s oval bokeh",
+      "Lomo Anamorphic 2x (Soviet) — heavy distortion, glow",
+      "Iscorama 36 1.33x — single focus, warm, budget scope",
+      "Bolex Moller 1.5x — vintage oval bokeh, soft edges",
+    ]
+  },
+  {
+    label: "Specialty",
+    items: [
+      "Macro / micro lens — extreme close-up detail",
+      "Fisheye 8mm — 180° extreme distortion",
+      "Tilt-shift — selective focus plane, miniature effect",
+      "Lensbaby — dreamy selective focus",
+      "Infrared-converted lens — ethereal glow on foliage",
+    ]
+  }
 ];
 
 const focalLengths = [
+  "10mm",
   "14mm",
+  "16mm",
   "18mm",
   "21mm",
   "24mm",
   "25mm",
   "28mm",
   "28mm anamorphic",
+  "32mm",
   "35mm",
   "40mm",
   "40mm anamorphic",
+  "47mm",
   "50mm",
   "50mm anamorphic",
+  "65mm",
   "75mm",
+  "75mm anamorphic",
   "85mm",
   "100mm",
   "135mm",
+  "150mm",
   "200mm",
+  "300mm",
 ];
 
 const apertures = [
-  "f/1.2",
-  "f/1.4",
-  "f/1.8",
-  "f/2",
-  "f/2.8",
-  "f/4",
-  "f/5.6",
-  "f/8",
-  "f/11",
-  "f/16",
+  "f/0.95 — extreme low light",
+  "f/1.2 — very wide open",
+  "f/1.4 — wide open",
+  "f/1.8 — near wide open",
+  "f/2 — open, creamy bokeh",
+  "f/2.8 — standard portrait",
+  "f/4 — moderate depth",
+  "f/5.6 — balanced",
+  "f/8 — deep focus",
+  "f/11 — near total focus",
+  "f/16 — total depth of field",
 ];
 
 const aspectRatios = [
@@ -121,6 +182,7 @@ const aspectRatios = [
   "1:1 — square",
   "9:16 — vertical / mobile",
   "2.40:1 — DCI scope",
+  "2.20:1 — 70mm Todd-AO",
 ];
 
 const frameRates = [
@@ -177,18 +239,46 @@ const visualStyles = [
   "Nature / wildlife",
 ];
 
-const filmGrains = [
+const grainStyles = [
+  "None — clean digital",
+  "Fine grain — ISO 100–200 / studio clean",
+  "Light grain — ISO 400 / overcast day",
+  "Medium grain — ISO 800 / indoor available light",
+  "Heavy grain — ISO 1600 / low light",
+  "Very heavy grain — ISO 3200+ / near dark",
+  "8mm / Super 8 — chunky, clumpy film grain",
+  "16mm film — classic indie documentary texture",
+  "35mm Kodak 5219 — fine-grained high-speed stock",
+  "35mm Kodak 5207 — warm, rich midtones",
+  "35mm Kodak Vision3 500T — pushed, gritty",
+  "35mm Fuji Eterna 500 — cool, neutral film stock",
+  "Grainy VHS / analog video — composite noise",
+  "Digital chroma noise — colored high-ISO speckle",
+  "Halftone dot pattern — printed / comic feel",
+];
+
+const lensFlareStyles = [
   "None",
-  "Subtle",
-  "Medium",
-  "Heavy",
-  "Extreme / Super 8 style",
+  "Subtle organic flare — soft, barely-there",
+  "Anamorphic horizontal streak — blue",
+  "Anamorphic horizontal streak — golden",
+  "Anamorphic horizontal streak — white",
+  "Multiple anamorphic streaks — overlapping",
+  "Sun starburst / diffraction spikes",
+  "Vintage lens bloom — glowing highlight edges",
+  "Prism / rainbow dispersion",
+  "Orbs and ghost reflections",
+  "J.J. Abrams style — heavy, deliberate flares",
+  "Practical backlight flare",
+  "Cooke lens glow — soft warm veil wide open",
+  "Hawk vintage 2x streak — heavy character flare",
 ];
 
 const vignettes = [
   "None",
   "Subtle",
   "Strong",
+  "Hard vignette — letterbox border feel",
 ];
 
 const colorSpaces = [
@@ -214,7 +304,8 @@ type VideoState = {
   shutterAngle?: string;
   colorGrade?: string;
   visualStyle?: string;
-  filmGrain?: string;
+  grainStyle?: string;
+  lensFlareStyle?: string;
   vignette?: string;
   colorSpace?: string;
   audioMood?: string;
@@ -222,7 +313,6 @@ type VideoState = {
   motionSmoothingOff: boolean;
   hfrOff: boolean;
   hfrOn: boolean;
-  lensFlares: boolean;
   practicalLights: boolean;
   handheldShake: boolean;
 };
@@ -231,7 +321,6 @@ const defaultState: VideoState = {
   motionSmoothingOff: true,
   hfrOff: false,
   hfrOn: false,
-  lensFlares: false,
   practicalLights: false,
   handheldShake: false,
 };
@@ -267,7 +356,8 @@ export function VideoPromptBuilder() {
     const lookParts: string[] = [];
     if (state.visualStyle) lookParts.push(state.visualStyle);
     if (state.colorGrade) lookParts.push(`${state.colorGrade} grade`);
-    if (state.filmGrain && state.filmGrain !== "None") lookParts.push(`${state.filmGrain.toLowerCase()} film grain`);
+    if (state.grainStyle && state.grainStyle !== "None — clean digital") lookParts.push(state.grainStyle);
+    if (state.lensFlareStyle && state.lensFlareStyle !== "None") lookParts.push(state.lensFlareStyle);
     if (state.vignette && state.vignette !== "None") lookParts.push(`${state.vignette.toLowerCase()} vignette`);
     if (lookParts.length > 0) parts.push(`Look: ${lookParts.join(", ")}`);
 
@@ -275,7 +365,6 @@ export function VideoPromptBuilder() {
     if (state.motionSmoothingOff) flagParts.push("no motion smoothing, no frame interpolation");
     if (state.hfrOff && !state.hfrOn) flagParts.push("no HFR soap-opera effect");
     if (state.hfrOn) flagParts.push("high frame rate — fluid and hyper-real");
-    if (state.lensFlares) flagParts.push("practical lens flares");
     if (state.practicalLights) flagParts.push("practical lights visible in frame");
     if (state.handheldShake) flagParts.push("handheld with natural camera shake");
     if (flagParts.length > 0) parts.push(flagParts.join(", "));
@@ -311,6 +400,7 @@ export function VideoPromptBuilder() {
         <ScrollArea className="h-[calc(100vh-14rem)] pr-4">
           <div className="space-y-8 pb-12">
 
+            {/* Scene & Shot */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Scene & Shot</h3>
               <div className="space-y-4">
@@ -348,6 +438,7 @@ export function VideoPromptBuilder() {
               </div>
             </section>
 
+            {/* Camera & Lens */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Camera & Lens</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -360,17 +451,26 @@ export function VideoPromptBuilder() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                   <Label>Lens Type</Label>
                   <Select value={state.lensType || ""} onValueChange={(v) => update("lensType", v)}>
                     <SelectTrigger data-testid="select-lens-type"><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {lensTypes.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-80">
+                      {lensTypeGroups.map((group) => (
+                        <>
+                          <SelectItem key={`group-${group.label}`} value={`__group_${group.label}`} disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">
+                            {group.label}
+                          </SelectItem>
+                          {group.items.map((item) => (
+                            <SelectItem key={item} value={item}>{item}</SelectItem>
+                          ))}
+                        </>
+                      ))}
                     </SelectContent>
                   </Select>
-                  {state.lensType && state.lensType.startsWith("Anamorphic") && (
+                  {state.lensType?.toLowerCase().includes("anamorphic") && (
                     <p className="text-xs text-muted-foreground mt-1">
-                      Anamorphic lenses produce characteristic horizontal oval bokeh and streaky horizontal lens flares.
+                      Anamorphic lenses produce characteristic oval bokeh and horizontal streak flares. Select a matching aspect ratio below.
                     </p>
                   )}
                 </div>
@@ -392,7 +492,7 @@ export function VideoPromptBuilder() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                   <Label>Aspect Ratio</Label>
                   <Select value={state.aspectRatio || ""} onValueChange={(v) => update("aspectRatio", v)}>
                     <SelectTrigger data-testid="select-aspect-ratio"><SelectValue placeholder="Select..." /></SelectTrigger>
@@ -400,7 +500,7 @@ export function VideoPromptBuilder() {
                       {aspectRatios.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  {state.lensType && state.lensType.startsWith("Anamorphic") && !state.aspectRatio && (
+                  {state.lensType?.toLowerCase().includes("anamorphic") && !state.aspectRatio && (
                     <p className="text-xs text-amber-500 mt-1">
                       Tip: select an aspect ratio matching your anamorphic squeeze factor.
                     </p>
@@ -409,6 +509,40 @@ export function VideoPromptBuilder() {
               </div>
             </section>
 
+            {/* Lens Flare & Grain */}
+            <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
+              <h3 className="text-lg font-semibold border-b border-border pb-2">Lens Flare & Grain</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label>Lens Flare Style</Label>
+                  <Select value={state.lensFlareStyle || ""} onValueChange={(v) => update("lensFlareStyle", v)}>
+                    <SelectTrigger data-testid="select-lens-flare"><SelectValue placeholder="None" /></SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      {lensFlareStyles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  {state.lensFlareStyle?.toLowerCase().includes("anamorphic") && (
+                    <p className="text-xs text-muted-foreground mt-1">Pairs best with an anamorphic lens selection above.</p>
+                  )}
+                </div>
+                <div className="space-y-2">
+                  <Label>Film Grain / Texture</Label>
+                  <Select value={state.grainStyle || ""} onValueChange={(v) => update("grainStyle", v)}>
+                    <SelectTrigger data-testid="select-grain-style"><SelectValue placeholder="None" /></SelectTrigger>
+                    <SelectContent className="max-h-72">
+                      <SelectItem value="__group_digital" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">Digital</SelectItem>
+                      {grainStyles.slice(0, 6).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      <SelectItem value="__group_film" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Film Stocks</SelectItem>
+                      {grainStyles.slice(6, 12).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      <SelectItem value="__group_analog" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Analog & Alternative</SelectItem>
+                      {grainStyles.slice(12).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </section>
+
+            {/* Technical Settings */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Technical Settings</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -442,6 +576,7 @@ export function VideoPromptBuilder() {
               </div>
             </section>
 
+            {/* Look & Style */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Look & Style</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -463,16 +598,7 @@ export function VideoPromptBuilder() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div className="space-y-2">
-                  <Label>Film Grain</Label>
-                  <Select value={state.filmGrain || ""} onValueChange={(v) => update("filmGrain", v)}>
-                    <SelectTrigger data-testid="select-film-grain"><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {filmGrains.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
+                <div className="space-y-2 md:col-span-2">
                   <Label>Vignette</Label>
                   <Select value={state.vignette || ""} onValueChange={(v) => update("vignette", v)}>
                     <SelectTrigger data-testid="select-vignette"><SelectValue placeholder="Select..." /></SelectTrigger>
@@ -484,10 +610,11 @@ export function VideoPromptBuilder() {
               </div>
             </section>
 
+            {/* Playback Flags */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Playback Flags</h3>
               <p className="text-sm text-muted-foreground -mt-2">
-                These switches add explicit technical directives to the prompt — important for AI video generation models that may default to unwanted processing.
+                These switches add explicit technical directives — important for AI video models that may default to unwanted processing.
               </p>
               <div className="space-y-5">
                 <div className="flex items-center justify-between">
@@ -495,70 +622,40 @@ export function VideoPromptBuilder() {
                     <p className="font-medium text-sm">Disable Motion Smoothing</p>
                     <p className="text-xs text-muted-foreground">No frame interpolation, no artificial smoothing</p>
                   </div>
-                  <Switch
-                    data-testid="toggle-motion-smoothing"
-                    checked={state.motionSmoothingOff}
-                    onCheckedChange={(v) => update("motionSmoothingOff", v)}
-                  />
+                  <Switch data-testid="toggle-motion-smoothing" checked={state.motionSmoothingOff} onCheckedChange={(v) => update("motionSmoothingOff", v)} />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">Disable HFR Soap-Opera Effect</p>
                     <p className="text-xs text-muted-foreground">Explicitly reject the hyper-smooth high-frame-rate look</p>
                   </div>
-                  <Switch
-                    data-testid="toggle-hfr-off"
-                    checked={state.hfrOff}
-                    onCheckedChange={(v) => update("hfrOff", v)}
-                  />
+                  <Switch data-testid="toggle-hfr-off" checked={state.hfrOff} onCheckedChange={(v) => update("hfrOff", v)} />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">Enable HFR (High Frame Rate)</p>
                     <p className="text-xs text-muted-foreground">Fluid, hyper-real motion — suitable for action and sports</p>
                   </div>
-                  <Switch
-                    data-testid="toggle-hfr-on"
-                    checked={state.hfrOn}
-                    onCheckedChange={(v) => update("hfrOn", v)}
-                  />
-                </div>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium text-sm">Practical Lens Flares</p>
-                    <p className="text-xs text-muted-foreground">Allow organic in-camera lens flares — no digital compositing</p>
-                  </div>
-                  <Switch
-                    data-testid="toggle-lens-flares"
-                    checked={state.lensFlares}
-                    onCheckedChange={(v) => update("lensFlares", v)}
-                  />
+                  <Switch data-testid="toggle-hfr-on" checked={state.hfrOn} onCheckedChange={(v) => update("hfrOn", v)} />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">Practical Lights Visible</p>
                     <p className="text-xs text-muted-foreground">Lamps, candles, and light sources visible in frame</p>
                   </div>
-                  <Switch
-                    data-testid="toggle-practical-lights"
-                    checked={state.practicalLights}
-                    onCheckedChange={(v) => update("practicalLights", v)}
-                  />
+                  <Switch data-testid="toggle-practical-lights" checked={state.practicalLights} onCheckedChange={(v) => update("practicalLights", v)} />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="font-medium text-sm">Handheld Camera Shake</p>
                     <p className="text-xs text-muted-foreground">Natural handheld movement — verité / documentary feel</p>
                   </div>
-                  <Switch
-                    data-testid="toggle-handheld"
-                    checked={state.handheldShake}
-                    onCheckedChange={(v) => update("handheldShake", v)}
-                  />
+                  <Switch data-testid="toggle-handheld" checked={state.handheldShake} onCheckedChange={(v) => update("handheldShake", v)} />
                 </div>
               </div>
             </section>
 
+            {/* Audio & Notes */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Audio & Notes</h3>
               <div className="space-y-4">

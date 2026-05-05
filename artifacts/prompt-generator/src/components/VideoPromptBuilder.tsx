@@ -7,7 +7,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
-import { Wand2 } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Wand2, Camera } from "lucide-react";
 
 const shotTypes = [
   "Extreme close-up (ECU)",
@@ -291,6 +292,82 @@ const colorSpaces = [
   "DCI-P3 — theatrical",
 ];
 
+const videoPhotorealismTagGroups = [
+  {
+    label: "Human Performance & Authenticity",
+    description: "Instructs the model to render real human characteristics in motion rather than smoothed or animated figures.",
+    tags: [
+      "real human actors",
+      "natural facial expressions in motion",
+      "realistic skin texture under light",
+      "subsurface scattering — light through skin",
+      "natural body movement — not motion capture",
+      "authentic performance — not posed",
+      "realistic eyes and catch lights",
+      "natural hair movement",
+      "real clothing texture and wrinkle physics",
+      "visible breath in cold air",
+      "micro-expressions",
+    ],
+  },
+  {
+    label: "Cinematography Authenticity",
+    description: "Grounds the footage in real-world production — naming real equipment pushes AI video models toward photographic results.",
+    tags: [
+      "shot on 35mm film",
+      "shot on ARRI Alexa — cinema quality",
+      "shot on RED cinema camera",
+      "Steadicam — organic handheld stabilization",
+      "natural lens breathing when focusing",
+      "realistic depth of field falloff",
+      "lens distortion at wide focal lengths",
+      "chromatic aberration at edges",
+      "natural vignetting",
+      "practical light sources in frame",
+      "real location — not a set",
+      "environmental sound design",
+    ],
+  },
+  {
+    label: "Realism Reinforcers",
+    description: "Direct instructions that fight the AI's default tendency toward computer-generated smoothness and synthetic looks.",
+    tags: [
+      "not CGI",
+      "not animated",
+      "not VFX",
+      "not rendered",
+      "no motion smoothing",
+      "no uncanny valley faces",
+      "no plastic skin",
+      "no artificial smoothing",
+      "no digital noise reduction artifacts",
+      "photorealistic footage",
+      "indistinguishable from real film",
+      "documentary realism",
+    ],
+  },
+  {
+    label: "Motion & Time",
+    description: "Describe how motion should feel — natural motion has texture that AI often over-smooths.",
+    tags: [
+      "natural motion blur at 180° shutter",
+      "organic camera shake — not digital stabilization",
+      "realistic slow motion — optical not interpolated",
+      "film-rate motion cadence — 24fps feel",
+      "natural subject motion — not sped up",
+      "realistic crowd motion in background",
+      "ambient environmental movement — leaves, water, smoke",
+    ],
+  },
+];
+
+const videoAntiCGINegatives = [
+  "CGI", "animated", "VFX", "rendered", "3D animation",
+  "cartoon", "anime", "digital art", "motion capture", "uncanny valley",
+  "plastic skin", "artificial", "synthetic", "computer generated",
+  "video game cutscene", "deepfake", "AI upscaled", "motion smoothed",
+];
+
 type VideoState = {
   sceneDescription?: string;
   shotType?: string;
@@ -315,6 +392,8 @@ type VideoState = {
   hfrOn: boolean;
   practicalLights: boolean;
   handheldShake: boolean;
+  photorealismTags?: string[];
+  antiCGINegatives?: string[];
 };
 
 const defaultState: VideoState = {
@@ -330,6 +409,23 @@ export function VideoPromptBuilder() {
 
   const update = (key: keyof VideoState, value: string | boolean) =>
     setState((s) => ({ ...s, [key]: value }));
+
+  const toggleArrayItem = (key: keyof VideoState, item: string) => {
+    setState((s) => {
+      const arr = (s[key] as string[]) || [];
+      if (arr.includes(item)) return { ...s, [key]: arr.filter((x) => x !== item) };
+      return { ...s, [key]: [...arr, item] };
+    });
+  };
+
+  const selectAllGroup = (key: keyof VideoState, tags: string[]) => {
+    setState((s) => {
+      const arr: string[] = (s[key] as string[]) || [];
+      const allSelected = tags.every((t) => arr.includes(t));
+      if (allSelected) return { ...s, [key]: arr.filter((t) => !tags.includes(t)) };
+      return { ...s, [key]: [...arr, ...tags.filter((t) => !arr.includes(t))] };
+    });
+  };
 
   const generatePrompt = () => {
     const parts: string[] = [];
@@ -369,10 +465,18 @@ export function VideoPromptBuilder() {
     if (state.handheldShake) flagParts.push("handheld with natural camera shake");
     if (flagParts.length > 0) parts.push(flagParts.join(", "));
 
+    if (state.photorealismTags?.length) parts.push(`Realism: ${state.photorealismTags.join(", ")}`);
+
     if (state.audioMood) parts.push(`Audio mood: ${state.audioMood}`);
     if (state.customNotes) parts.push(state.customNotes);
 
-    return parts.filter(Boolean).join(". ").trim();
+    let prompt = parts.filter(Boolean).join(". ").trim();
+
+    if (state.antiCGINegatives?.length) {
+      prompt += `\n\nNegative prompt: ${state.antiCGINegatives.join(", ")}`;
+    }
+
+    return prompt;
   };
 
   const handleReset = () => setState(defaultState);
@@ -606,6 +710,84 @@ export function VideoPromptBuilder() {
                       {vignettes.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+            </section>
+
+            {/* Photorealism Enhancers */}
+            <section className="space-y-5 bg-card p-6 rounded-xl border-2 border-primary/40">
+              <div className="flex items-start gap-3">
+                <Camera className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                  <p className="text-sm text-muted-foreground mt-0.5">
+                    AI video models default to synthetic-looking output. These tags push the model toward real film texture, natural human motion, and genuine cinematography — away from the uncanny valley.
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                {videoPhotorealismTagGroups.map((group) => {
+                  const allSelected = group.tags.every((t) => state.photorealismTags?.includes(t));
+                  return (
+                    <div key={group.label} className="space-y-2">
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.label}</span>
+                          {group.description && (
+                            <p className="text-xs text-muted-foreground mt-0.5">{group.description}</p>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => selectAllGroup("photorealismTags", group.tags)}
+                          className="text-xs text-primary hover:underline shrink-0"
+                        >
+                          {allSelected ? "Deselect all" : "Select all"}
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {group.tags.map((tag) => (
+                          <div key={tag} className="flex items-center gap-1.5">
+                            <Checkbox
+                              id={`vpr-${tag}`}
+                              checked={state.photorealismTags?.includes(tag) || false}
+                              onCheckedChange={() => toggleArrayItem("photorealismTags", tag)}
+                            />
+                            <label htmlFor={`vpr-${tag}`} className="text-sm cursor-pointer whitespace-nowrap">{tag}</label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="border-t border-border pt-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Anti-CGI Negatives</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">Add to the negative prompt to block animated, VFX, and computer-generated looks</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => selectAllGroup("antiCGINegatives", videoAntiCGINegatives)}
+                    className="text-xs text-primary hover:underline shrink-0"
+                  >
+                    {videoAntiCGINegatives.every((t) => state.antiCGINegatives?.includes(t)) ? "Deselect all" : "Select all"}
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {videoAntiCGINegatives.map((tag) => (
+                    <div key={tag} className="flex items-center gap-1.5">
+                      <Checkbox
+                        id={`vcgi-${tag}`}
+                        checked={state.antiCGINegatives?.includes(tag) || false}
+                        onCheckedChange={() => toggleArrayItem("antiCGINegatives", tag)}
+                      />
+                      <label htmlFor={`vcgi-${tag}`} className="text-sm cursor-pointer whitespace-nowrap text-destructive/80">{tag}</label>
+                    </div>
+                  ))}
                 </div>
               </div>
             </section>

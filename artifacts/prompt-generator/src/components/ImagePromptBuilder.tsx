@@ -9,14 +9,166 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Wand2 } from "lucide-react";
 
-const subjectTypes = ["Portrait / Person", "Animal / Creature", "Landscape / Nature", "Architecture / Building", "Abstract / Concept", "Food / Still Life", "Vehicle / Machine", "Sci-fi / Fantasy scene", "Urban / Cityscape", "Interior / Room"];
+// Grouped subject types
+const subjectTypeGroups = [
+  {
+    label: "People",
+    items: [
+      "Portrait / Person",
+      "Child / Youth",
+      "Elder / Aged person",
+      "Couple / Romance",
+      "Group / Crowd",
+      "Athlete / Sports figure",
+      "Warrior / Fighter",
+      "Dancer",
+      "Musician / Performer",
+      "Worker / Craftsperson",
+      "Fashion model",
+      "Silhouette / Shadow figure",
+    ],
+  },
+  {
+    label: "Creatures",
+    items: [
+      "Animal / Creature",
+      "Domestic animal / Pet",
+      "Wildlife / Wild animal",
+      "Bird / Avian",
+      "Insect / Bug (macro)",
+      "Sea creature / Marine life",
+      "Mythical creature (dragon, phoenix)",
+      "Monster / Horror creature",
+      "Robot / Android / Cyborg",
+      "Alien being",
+      "Spirit / Ghost / Ethereal entity",
+    ],
+  },
+  {
+    label: "Landscapes & Environments",
+    items: [
+      "Landscape / Nature",
+      "Forest / Woodland",
+      "Desert / Sand dunes",
+      "Mountain / Alpine",
+      "Ocean / Beach / Coastline",
+      "Jungle / Tropical",
+      "Tundra / Arctic / Snow",
+      "Cave / Underground",
+      "Volcanic / Lava field",
+      "Meadow / Prairie / Fields",
+      "Swamp / Wetland / Bayou",
+      "Aerial / Sky / Cloudscape",
+    ],
+  },
+  {
+    label: "Architecture & Structures",
+    items: [
+      "Architecture / Building",
+      "Ancient ruins / Archaeological site",
+      "Gothic cathedral / Church",
+      "Futuristic city / Megastructure",
+      "Japanese temple / Shrine",
+      "Skyscraper / Modern city",
+      "Cottage / Rustic farmhouse",
+      "Castle / Fortress / Stronghold",
+      "Bridge / Infrastructure",
+      "Abandoned / Decayed building",
+      "Underground bunker / Vault",
+    ],
+  },
+  {
+    label: "Abstract & Conceptual",
+    items: [
+      "Abstract / Concept",
+      "Geometric abstract",
+      "Particle / Energy / Light abstract",
+      "Surreal dreamscape",
+      "Optical illusion",
+      "Emotion / Feeling personified",
+      "Symbol / Sigil / Mandala",
+      "Fractal / Mathematical pattern",
+      "Data visualization / Infographic art",
+    ],
+  },
+  {
+    label: "Still Life & Objects",
+    items: [
+      "Food / Still Life",
+      "Food / Cuisine",
+      "Flowers / Botanical",
+      "Jewelry / Luxury objects",
+      "Books / Library / Manuscripts",
+      "Technology / Gadgets",
+      "Weapons / Armor / Relics",
+      "Musical instruments",
+      "Potions / Magical objects",
+    ],
+  },
+  {
+    label: "Vehicles & Transport",
+    items: [
+      "Vehicle / Machine",
+      "Sports car / Supercar",
+      "Spaceship / Spacecraft",
+      "Fighter jet / Aircraft",
+      "Sailing ship / Tall ship",
+      "Motorcycle",
+      "Train / Locomotive / Steam engine",
+      "Submarine",
+      "Futuristic vehicle / Mech",
+    ],
+  },
+  {
+    label: "Sci-fi & Fantasy",
+    items: [
+      "Sci-fi / Fantasy scene",
+      "Space nebula / Galaxy",
+      "Underwater city / Atlantis",
+      "Portal / Dimensional rift",
+      "Magical forest / Enchanted wood",
+      "Post-apocalyptic wasteland",
+      "Cyberpunk alley / Neon city",
+      "Floating islands / Sky world",
+      "Ancient alien temple",
+    ],
+  },
+  {
+    label: "Interiors & Settings",
+    items: [
+      "Interior / Room",
+      "Cozy library / Study",
+      "Tavern / Inn / Medieval hall",
+      "Laboratory / Workshop",
+      "Throne room / Palace hall",
+      "Spaceship interior / Control room",
+      "Abandoned asylum / Hospital",
+      "Luxury penthouse / Modern interior",
+      "Underground dungeon / Catacombs",
+    ],
+  },
+  {
+    label: "Urban & Cityscape",
+    items: [
+      "Urban / Cityscape",
+      "Rain-soaked street / Noir alley",
+      "Market / Bazaar / Street scene",
+      "Rooftop / Skyline view",
+      "Subway / Underground station",
+      "Park / Plaza / Public space",
+      "Nightclub / Neon bar scene",
+      "Harbor / Docks / Port",
+    ],
+  },
+];
+
 const timesOfDay = ["Dawn / Sunrise", "Morning", "Midday", "Golden hour", "Sunset", "Blue hour / Dusk", "Night", "Midnight", "Timeless / Undefined"];
-const primaryStyles = ["Photorealistic", "Cinematic photography", "Oil painting", "Watercolor", "Digital art", "Anime / Manga", "Comic book / Graphic novel", "Concept art", "Impressionist", "Surrealist", "Minimalist", "Art Deco", "Baroque", "Pixel art", "Pencil sketch / Charcoal", "3D render"];
-const movements = ["Contemporary / Modern", "Vintage / Retro", "Renaissance", "Victorian", "1920s Art Deco", "Mid-century Modern", "Cyberpunk", "Steampunk", "Vaporwave", "Cottagecore", "Dark fantasy"];
-const shotTypes = ["Full body", "Half body / Medium shot", "Close-up / Portrait", "Extreme close-up (macro)", "Aerial / Bird's eye view", "Worm's eye view (low angle)", "Dutch angle", "Over-the-shoulder", "Wide establishing shot", "Panoramic"];
+const seasons = ["Spring — blooming, fresh", "Summer — lush, bright", "Autumn / Fall — golden leaves, warm tones", "Winter — snow, bare trees, cold light"];
+const primaryStyles = ["Photorealistic", "Cinematic photography", "Oil painting", "Watercolor", "Digital art", "Anime / Manga", "Comic book / Graphic novel", "Concept art", "Impressionist", "Surrealist", "Minimalist", "Art Deco", "Baroque", "Pixel art", "Pencil sketch / Charcoal", "3D render", "Linocut / Woodblock print", "Gouache", "Pastel drawing", "Ink wash / Sumi-e", "Stained glass", "Collage / Mixed media", "Ukiyo-e / Japanese woodblock", "Flat design / Vector"];
+const movements = ["Contemporary / Modern", "Vintage / Retro", "Renaissance", "Victorian", "1920s Art Deco", "Mid-century Modern", "Cyberpunk", "Steampunk", "Vaporwave", "Cottagecore", "Dark fantasy", "Solarpunk", "Dieselpunk", "Atompunk", "Biopunk", "Romanticism", "Gothic", "Bauhaus / Constructivist", "Surrealism", "Pop Art"];
+const shotTypes = ["Full body", "Half body / Medium shot", "Close-up / Portrait", "Extreme close-up (macro)", "Aerial / Bird's eye view", "Worm's eye view (low angle)", "Dutch angle", "Over-the-shoulder", "Wide establishing shot", "Panoramic", "Symmetrical / centered", "Rule of thirds", "Frame within frame", "Silhouette against light"];
 
 const cameraLenses = [
-  // Ultra wide
   "8mm fisheye — extreme distortion, 180° FOV",
   "10mm rectilinear — ultra wide, minimal distortion",
   "14mm — dramatic ultra wide",
@@ -24,35 +176,29 @@ const cameraLenses = [
   "18mm — wide with context",
   "20mm — wide, slight compression",
   "21mm — classic reportage wide",
-  // Standard range
   "24mm — cinematic wide standard",
   "28mm — street photography classic",
   "35mm — natural perspective, reportage",
   "40mm — slight compression, intimate",
   "50mm — human eye equivalent",
-  // Portrait / mid tele
   "75mm — flattering compression",
   "85mm portrait — creamy bokeh, ideal for faces",
   "90mm macro — extreme detail, 1:1 reproduction",
   "100mm macro — insects and tiny subjects",
   "105mm — classic portrait compression",
-  // Telephoto
   "135mm — strong compression, isolated subjects",
   "200mm telephoto — compressed backgrounds",
   "300mm — wildlife, sports",
   "400mm — extreme reach, heavy compression",
   "600mm — distant subjects, astronomy",
-  // Specialty
   "Tilt-shift 24mm — miniature / selective focus planes",
   "Tilt-shift 45mm — architectural correction",
   "Lensbaby — selective focus, dreamy soft center",
   "Pinhole — extremely soft, painterly, infinite DOF",
-  // Anamorphic
   "Anamorphic 1.33x — mild widescreen stretch",
   "Anamorphic 1.5x — moderate scope feel",
   "Anamorphic 2x — full scope, oval bokeh, streak flares",
   "Anamorphic 2x vintage — heavy flare, character",
-  // Vintage / character lenses
   "Vintage Helios 44 58mm — swirly bokeh",
   "Vintage Meyer Trioplan 100mm — soap bubble bokeh",
   "Vintage Super Takumar 50mm — warm rendering",
@@ -63,11 +209,38 @@ const cameraLenses = [
   "Cooke S4/i 32mm — classic cinema rendering",
 ];
 
+const aspectRatios = [
+  { label: "Square", items: ["1:1 — Square (Instagram, profile, art prints)"] },
+  { label: "Landscape / Horizontal", items: [
+    "4:3 — Classic landscape / standard print",
+    "3:2 — 35mm film / DSLR standard",
+    "16:9 — Widescreen / YouTube / monitor",
+    "2:1 — Panoramic / letterbox",
+    "21:9 — Ultra-wide cinematic scope",
+    "3:1 — Extreme panoramic / banner",
+    "7:4 — Cinematic / widescreen",
+  ]},
+  { label: "Portrait / Vertical", items: [
+    "3:4 — Classic portrait print",
+    "2:3 — 35mm film portrait / DSLR vertical",
+    "4:5 — Instagram portrait / editorial",
+    "9:16 — Vertical / mobile / Reels / Stories",
+    "1:2 — Tall portrait / bookmark",
+  ]},
+  { label: "Print & Fine Art", items: [
+    "5:7 — Fine art portrait print",
+    "8:10 — Standard fine art print",
+    "11:14 — Gallery print",
+    "A4 — International paper (1:√2)",
+    "A3 — Large print (1:√2)",
+  ]},
+];
+
 const depthsOfField = ["Shallow (blurred background)", "Deep (all in focus)", "Selective focus", "Extreme bokeh", "Tilt-shift selective plane", "Near-infrared blur"];
-const lightingStyles = ["Natural soft light", "Dramatic chiaroscuro", "Golden hour glow", "Neon / Colored light", "Studio lighting", "Rim / Back light", "Moonlight / Moonlit", "Fog / Haze", "Dappled light through trees", "Underwater caustics", "Bioluminescent", "Candlelight / Fire"];
-const moods = ["Epic / Heroic", "Mysterious / Eerie", "Peaceful / Serene", "Melancholic / Lonely", "Joyful / Vibrant", "Tense / Dramatic", "Romantic", "Dark / Ominous", "Whimsical / Dreamlike", "Gritty / Raw"];
-const colorPalettes = ["Warm (golds, ambers, reds)", "Cool (blues, teals, purples)", "Monochromatic", "Complementary contrast", "Muted / Desaturated", "Neon / Vivid", "Pastel / Soft", "Black and white", "Sepia / Vintage", "Earthy tones"];
-const detailLevels = ["Highly detailed", "Intricate fine details", "Simplified / Stylized", "Painterly / Loose", "Photorealistic skin texture"];
+const lightingStyles = ["Natural soft light", "Dramatic chiaroscuro", "Golden hour glow", "Neon / Colored light", "Studio lighting", "Rim / Back light", "Moonlight / Moonlit", "Fog / Haze", "Dappled light through trees", "Underwater caustics", "Bioluminescent", "Candlelight / Fire", "Overcast / Diffused", "Harsh midday sun", "Volumetric / God rays", "Fluorescent / Interior", "Stained glass light", "Firefly / Bokeh lights"];
+const moods = ["Epic / Heroic", "Mysterious / Eerie", "Peaceful / Serene", "Melancholic / Lonely", "Joyful / Vibrant", "Tense / Dramatic", "Romantic", "Dark / Ominous", "Whimsical / Dreamlike", "Gritty / Raw", "Nostalgic / Wistful", "Tense / Suspenseful", "Sacred / Spiritual", "Playful / Lighthearted", "Desolate / Abandoned"];
+const colorPalettes = ["Warm (golds, ambers, reds)", "Cool (blues, teals, purples)", "Monochromatic", "Complementary contrast", "Muted / Desaturated", "Neon / Vivid", "Pastel / Soft", "Black and white", "Sepia / Vintage", "Earthy tones", "Forest / Muted greens and browns", "Jewel tones (ruby, sapphire, emerald)", "Desert (ochre, sand, terracotta)", "Arctic (ice blue, white, silver)", "Candy / Pastel pop"];
+const detailLevels = ["Highly detailed", "Intricate fine details", "Simplified / Stylized", "Painterly / Loose", "Photorealistic skin texture", "Ultra-detailed background", "Detailed fabric and material texture", "Hyper-detailed macro", "Abstract / Gestural"];
 
 const lensFlareStyles = [
   "None",
@@ -102,20 +275,65 @@ const grainStyles = [
   "Daguerreotype / wet plate — extreme texture",
 ];
 
-const qualityTagsList = ["masterpiece", "best quality", "highly detailed", "8K resolution", "sharp focus", "professional", "award-winning", "trending on ArtStation"];
-const negativePresetsList = ["ugly", "blurry", "low quality", "deformed", "extra limbs", "bad anatomy", "watermark", "text", "signature", "jpeg artifacts", "noise", "overexposed", "underexposed"];
+// Quality tags organized by category for display
+const qualityTagGroups = [
+  {
+    label: "Resolution",
+    tags: ["4K resolution", "8K resolution", "16K resolution", "ultra-high resolution", "RAW photo quality"],
+  },
+  {
+    label: "Sharpness",
+    tags: ["sharp focus", "tack sharp", "critically sharp", "razor-sharp detail", "in focus"],
+  },
+  {
+    label: "Quality",
+    tags: ["masterpiece", "best quality", "highest quality", "professional", "studio quality", "exhibition quality", "award-winning", "museum quality", "editorial quality"],
+  },
+  {
+    label: "Technical Rendering",
+    tags: ["HDR", "perfect exposure", "volumetric lighting", "subsurface scattering", "ray tracing", "octane render", "Unreal Engine 5", "V-Ray render", "global illumination", "physically based rendering"],
+  },
+  {
+    label: "Community & Platform",
+    tags: ["trending on ArtStation", "trending on CGSociety", "featured on 500px", "Behance featured", "DeviantArt popular", "Pinterest top"],
+  },
+  {
+    label: "Detail",
+    tags: ["highly detailed", "intricate details", "ultra-detailed", "fine details", "detailed skin texture", "detailed fabric texture", "detailed background", "rich textures", "photorealistic details"],
+  },
+  {
+    label: "Photography",
+    tags: ["DSLR photo", "medium format photography", "large format photography", "long exposure", "bokeh", "depth of field", "natural light photography", "golden ratio composition"],
+  },
+];
+
+// Flat list for state/prompt — all tags from all groups
+const allQualityTags = qualityTagGroups.flatMap((g) => g.tags);
+
+const negativePresetsList = [
+  "ugly", "blurry", "low quality", "deformed", "extra limbs", "bad anatomy",
+  "watermark", "text", "signature", "jpeg artifacts", "noise", "overexposed",
+  "underexposed", "out of frame", "cropped badly", "duplicate", "mutation",
+  "disfigured", "poorly drawn hands", "poorly drawn face", "cloned face",
+  "gross proportions", "long neck", "username", "artist name", "censored",
+  "flat shading", "cartoon", "3D model", "CGI", "render artifact",
+];
+
+const defaultQualityTags = ["masterpiece", "best quality", "highly detailed", "8K resolution", "sharp focus", "professional", "award-winning", "trending on ArtStation"];
 
 export function ImagePromptBuilder() {
   const [state, setState] = useState<any>({
-    qualityTags: qualityTagsList,
-    negativeTags: []
+    qualityTags: defaultQualityTags,
+    negativeTags: [],
   });
 
   const generatePrompt = () => {
-    const parts = [];
+    const parts: string[] = [];
     if (state.subjectDescription) parts.push(state.subjectDescription);
     if (state.scene) parts.push(state.scene);
+    if (state.season) parts.push(state.season);
     if (state.timeOfDay) parts.push(state.timeOfDay);
+    if (state.aspectRatio) parts.push(`aspect ratio ${state.aspectRatio.split(" — ")[0]}`);
     if (state.primaryStyle) parts.push(state.primaryStyle);
     if (state.artistReference) parts.push(state.artistReference);
     if (state.movement) parts.push(state.movement);
@@ -132,7 +350,7 @@ export function ImagePromptBuilder() {
 
     let prompt = parts.filter(Boolean).join(", ");
 
-    const negatives = [];
+    const negatives: string[] = [];
     if (state.negativeTags?.length > 0) negatives.push(state.negativeTags.join(", "));
     if (state.customNegatives) negatives.push(state.customNegatives);
 
@@ -155,16 +373,26 @@ export function ImagePromptBuilder() {
     });
   };
 
+  const selectAllGroup = (key: string, tags: string[]) => {
+    setState((s: any) => {
+      const arr: string[] = s[key] || [];
+      const allSelected = tags.every((t) => arr.includes(t));
+      if (allSelected) return { ...s, [key]: arr.filter((t) => !tags.includes(t)) };
+      const merged = [...arr, ...tags.filter((t) => !arr.includes(t))];
+      return { ...s, [key]: merged };
+    });
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full max-w-[1600px] mx-auto p-4 lg:p-8">
       <div className="lg:col-span-7 flex flex-col gap-6">
 
         <div className="flex gap-4 overflow-x-auto pb-4 snap-x">
-          {imageTemplates.map(t => (
+          {imageTemplates.map((t) => (
             <Card
               key={t.id}
               className="p-4 cursor-pointer hover:border-primary shrink-0 transition-colors bg-card"
-              onClick={() => setState({ ...t.config, qualityTags: qualityTagsList, negativeTags: [] })}
+              onClick={() => setState({ ...t.config, qualityTags: defaultQualityTags, negativeTags: [] })}
               data-testid={`template-${t.id}`}
             >
               <div className="flex items-center gap-2">
@@ -178,6 +406,7 @@ export function ImagePromptBuilder() {
         <ScrollArea className="h-[calc(100vh-14rem)] pr-4">
           <div className="space-y-8 pb-12">
 
+            {/* Subject & Scene */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Subject & Scene</h3>
               <div className="space-y-4">
@@ -185,9 +414,22 @@ export function ImagePromptBuilder() {
                   <div className="space-y-2">
                     <Label>Subject Type</Label>
                     <Select value={state.subjectType || ""} onValueChange={(v) => update("subjectType", v)}>
-                      <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                      <SelectContent>
-                        {subjectTypes.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      <SelectTrigger data-testid="select-subject-type"><SelectValue placeholder="Select..." /></SelectTrigger>
+                      <SelectContent className="max-h-80">
+                        {subjectTypeGroups.map((group) => (
+                          <div key={group.label}>
+                            <SelectItem
+                              value={`__group_${group.label}`}
+                              disabled
+                              className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1"
+                            >
+                              {group.label}
+                            </SelectItem>
+                            {group.items.map((item) => (
+                              <SelectItem key={item} value={item}>{item}</SelectItem>
+                            ))}
+                          </div>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
@@ -196,22 +438,64 @@ export function ImagePromptBuilder() {
                     <Select value={state.timeOfDay || ""} onValueChange={(v) => update("timeOfDay", v)}>
                       <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                       <SelectContent>
-                        {timesOfDay.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                        {timesOfDay.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Season</Label>
+                    <Select value={state.season || ""} onValueChange={(v) => update("season", v)}>
+                      <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
+                      <SelectContent>
+                        {seasons.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Aspect Ratio</Label>
+                    <Select value={state.aspectRatio || ""} onValueChange={(v) => update("aspectRatio", v)}>
+                      <SelectTrigger data-testid="select-aspect-ratio"><SelectValue placeholder="Select..." /></SelectTrigger>
+                      <SelectContent className="max-h-80">
+                        {aspectRatios.map((group) => (
+                          <div key={group.label}>
+                            <SelectItem
+                              value={`__group_${group.label}`}
+                              disabled
+                              className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1"
+                            >
+                              {group.label}
+                            </SelectItem>
+                            {group.items.map((item) => (
+                              <SelectItem key={item} value={item}>{item}</SelectItem>
+                            ))}
+                          </div>
+                        ))}
                       </SelectContent>
                     </Select>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <Label>Subject Description</Label>
-                  <Input data-testid="input-subject-description" placeholder="e.g., a lone astronaut, a white wolf, a baroque cathedral..." value={state.subjectDescription || ""} onChange={e => update('subjectDescription', e.target.value)} />
+                  <Input
+                    data-testid="input-subject-description"
+                    placeholder="e.g., a lone astronaut, a white wolf, a baroque cathedral..."
+                    value={state.subjectDescription || ""}
+                    onChange={(e) => update("subjectDescription", e.target.value)}
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label>Scene/Environment</Label>
-                  <Input data-testid="input-scene" placeholder="e.g., in a misty forest, on a neon-lit street, floating in deep space..." value={state.scene || ""} onChange={e => update('scene', e.target.value)} />
+                  <Label>Scene / Environment</Label>
+                  <Input
+                    data-testid="input-scene"
+                    placeholder="e.g., in a misty forest, on a neon-lit street, floating in deep space..."
+                    value={state.scene || ""}
+                    onChange={(e) => update("scene", e.target.value)}
+                  />
                 </div>
               </div>
             </section>
 
+            {/* Art Style */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Art Style</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -219,36 +503,41 @@ export function ImagePromptBuilder() {
                   <Label>Primary Style</Label>
                   <Select value={state.primaryStyle || ""} onValueChange={(v) => update("primaryStyle", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {primaryStyles.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-72">
+                      {primaryStyles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Movement/Era</Label>
+                  <Label>Movement / Era</Label>
                   <Select value={state.movement || ""} onValueChange={(v) => update("movement", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {movements.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-72">
+                      {movements.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2 md:col-span-2">
                   <Label>Artist Reference</Label>
-                  <Input placeholder="e.g., in the style of Monet, Greg Rutkowski..." value={state.artistReference || ""} onChange={e => update('artistReference', e.target.value)} />
+                  <Input
+                    placeholder="e.g., in the style of Monet, Greg Rutkowski, Studio Ghibli..."
+                    value={state.artistReference || ""}
+                    onChange={(e) => update("artistReference", e.target.value)}
+                  />
                 </div>
               </div>
             </section>
 
+            {/* Composition & Camera */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Composition & Camera</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Shot Type</Label>
+                  <Label>Shot Type / Composition</Label>
                   <Select value={state.shotType || ""} onValueChange={(v) => update("shotType", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                     <SelectContent>
-                      {shotTypes.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {shotTypes.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -258,23 +547,23 @@ export function ImagePromptBuilder() {
                     <SelectTrigger data-testid="select-camera-lens"><SelectValue placeholder="Select..." /></SelectTrigger>
                     <SelectContent className="max-h-80">
                       <SelectItem value="__group_ultrawide" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">Ultra Wide</SelectItem>
-                      {cameraLenses.slice(0, 7).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(0, 7).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_standard" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Standard</SelectItem>
-                      {cameraLenses.slice(7, 11).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(7, 12).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_portrait" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Portrait & Mid-Tele</SelectItem>
-                      {cameraLenses.slice(11, 17).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(12, 17).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_tele" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Telephoto</SelectItem>
-                      {cameraLenses.slice(17, 21).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(17, 22).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_specialty" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Specialty</SelectItem>
-                      {cameraLenses.slice(21, 25).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(22, 26).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_anamorphic" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Anamorphic</SelectItem>
-                      {cameraLenses.slice(25, 29).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(26, 30).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_vintage" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Vintage & Character</SelectItem>
-                      {cameraLenses.slice(29).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {cameraLenses.slice(30).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                   {state.cameraLens?.includes("Anamorphic") && (
-                    <p className="text-xs text-muted-foreground">Anamorphic lenses produce oval bokeh and characteristic horizontal streak flares.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Anamorphic lenses produce oval bokeh and characteristic horizontal streak flares.</p>
                   )}
                 </div>
                 <div className="space-y-2 md:col-span-2">
@@ -282,13 +571,14 @@ export function ImagePromptBuilder() {
                   <Select value={state.depthOfField || ""} onValueChange={(v) => update("depthOfField", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                     <SelectContent>
-                      {depthsOfField.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {depthsOfField.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </section>
 
+            {/* Lens Flare & Grain */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Lens Flare & Grain</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -297,11 +587,11 @@ export function ImagePromptBuilder() {
                   <Select value={state.lensFlare || ""} onValueChange={(v) => update("lensFlare", v)}>
                     <SelectTrigger data-testid="select-lens-flare"><SelectValue placeholder="None" /></SelectTrigger>
                     <SelectContent>
-                      {lensFlareStyles.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {lensFlareStyles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  {state.lensFlare && state.lensFlare.toLowerCase().includes("anamorphic") && (
-                    <p className="text-xs text-muted-foreground">Pairs best with an anamorphic lens selection above.</p>
+                  {state.lensFlare?.toLowerCase().includes("anamorphic") && (
+                    <p className="text-xs text-muted-foreground mt-1">Pairs best with an anamorphic lens selection above.</p>
                   )}
                 </div>
                 <div className="space-y-2">
@@ -310,17 +600,18 @@ export function ImagePromptBuilder() {
                     <SelectTrigger data-testid="select-grain-style"><SelectValue placeholder="None" /></SelectTrigger>
                     <SelectContent className="max-h-72">
                       <SelectItem value="__group_digital" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1">Digital</SelectItem>
-                      {grainStyles.slice(0, 6).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {grainStyles.slice(0, 6).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_film" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Film Stocks</SelectItem>
-                      {grainStyles.slice(6, 12).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {grainStyles.slice(6, 12).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       <SelectItem value="__group_analog" disabled className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2 py-1 mt-1">Analog & Alternative</SelectItem>
-                      {grainStyles.slice(12).map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {grainStyles.slice(12).map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </section>
 
+            {/* Lighting & Mood */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Lighting & Mood</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -328,32 +619,33 @@ export function ImagePromptBuilder() {
                   <Label>Lighting Style</Label>
                   <Select value={state.lightingStyle || ""} onValueChange={(v) => update("lightingStyle", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {lightingStyles.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-72">
+                      {lightingStyles.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label>Mood/Atmosphere</Label>
+                  <Label>Mood / Atmosphere</Label>
                   <Select value={state.mood || ""} onValueChange={(v) => update("mood", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {moods.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-72">
+                      {moods.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
             </section>
 
+            {/* Color & Detail */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
-              <h3 className="text-lg font-semibold border-b border-border pb-2">Color & Quality</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+              <h3 className="text-lg font-semibold border-b border-border pb-2">Color & Detail</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Color Palette</Label>
                   <Select value={state.colorPalette || ""} onValueChange={(v) => update("colorPalette", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
-                    <SelectContent>
-                      {colorPalettes.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    <SelectContent className="max-h-72">
+                      {colorPalettes.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
@@ -362,46 +654,84 @@ export function ImagePromptBuilder() {
                   <Select value={state.detailLevel || ""} onValueChange={(v) => update("detailLevel", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..." /></SelectTrigger>
                     <SelectContent>
-                      {detailLevels.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      {detailLevels.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label>Quality Tags</Label>
-                <div className="flex flex-wrap gap-3">
-                  {qualityTagsList.map(tag => (
-                    <div key={tag} className="flex items-center gap-2">
-                      <Checkbox
-                        id={`q-${tag}`}
-                        checked={state.qualityTags?.includes(tag)}
-                        onCheckedChange={() => toggleArrayItem("qualityTags", tag)}
-                      />
-                      <label htmlFor={`q-${tag}`} className="text-sm cursor-pointer">{tag}</label>
+            </section>
+
+            {/* Quality Tags */}
+            <section className="space-y-5 bg-card p-6 rounded-xl border border-border">
+              <h3 className="text-lg font-semibold border-b border-border pb-2">Quality Tags</h3>
+              <p className="text-sm text-muted-foreground -mt-2">
+                Select tags to append to your prompt. Each group can be selected individually or all at once.
+              </p>
+              <div className="space-y-5">
+                {qualityTagGroups.map((group) => {
+                  const allSelected = group.tags.every((t) => state.qualityTags?.includes(t));
+                  return (
+                    <div key={group.label} className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.label}</span>
+                        <button
+                          type="button"
+                          onClick={() => selectAllGroup("qualityTags", group.tags)}
+                          className="text-xs text-primary hover:underline"
+                        >
+                          {allSelected ? "Deselect all" : "Select all"}
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {group.tags.map((tag) => (
+                          <div key={tag} className="flex items-center gap-1.5">
+                            <Checkbox
+                              id={`q-${tag}`}
+                              checked={state.qualityTags?.includes(tag)}
+                              onCheckedChange={() => toggleArrayItem("qualityTags", tag)}
+                            />
+                            <label htmlFor={`q-${tag}`} className="text-sm cursor-pointer whitespace-nowrap">{tag}</label>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
             </section>
 
+            {/* Negative Prompt */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Negative Prompt</h3>
               <div className="space-y-4">
-                <div className="flex flex-wrap gap-3">
-                  {negativePresetsList.map(tag => (
-                    <div key={tag} className="flex items-center gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {negativePresetsList.map((tag) => (
+                    <div key={tag} className="flex items-center gap-1.5">
                       <Checkbox
                         id={`n-${tag}`}
                         checked={state.negativeTags?.includes(tag)}
                         onCheckedChange={() => toggleArrayItem("negativeTags", tag)}
                       />
-                      <label htmlFor={`n-${tag}`} className="text-sm cursor-pointer">{tag}</label>
+                      <label htmlFor={`n-${tag}`} className="text-sm cursor-pointer whitespace-nowrap">{tag}</label>
                     </div>
                   ))}
                 </div>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => selectAllGroup("negativeTags", negativePresetsList)}
+                    className="text-xs text-primary hover:underline"
+                  >
+                    {negativePresetsList.every((t) => state.negativeTags?.includes(t)) ? "Deselect all" : "Select all"}
+                  </button>
+                </div>
                 <div className="space-y-2">
                   <Label>Custom Negatives</Label>
-                  <Input placeholder="Additional things to exclude..." value={state.customNegatives || ""} onChange={e => update('customNegatives', e.target.value)} />
+                  <Input
+                    placeholder="Additional things to exclude..."
+                    value={state.customNegatives || ""}
+                    onChange={(e) => update("customNegatives", e.target.value)}
+                  />
                 </div>
               </div>
             </section>
@@ -409,8 +739,12 @@ export function ImagePromptBuilder() {
           </div>
         </ScrollArea>
       </div>
+
       <div className="lg:col-span-5">
-        <PromptPreview prompt={generatePrompt()} onReset={() => setState({ qualityTags: qualityTagsList, negativeTags: [] })} />
+        <PromptPreview
+          prompt={generatePrompt()}
+          onReset={() => setState({ qualityTags: defaultQualityTags, negativeTags: [] })}
+        />
       </div>
     </div>
   );

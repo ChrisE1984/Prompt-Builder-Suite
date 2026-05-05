@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Wand2 } from "lucide-react";
+import { Wand2, Camera } from "lucide-react";
 
 // Grouped subject types
 const subjectTypeGroups = [
@@ -321,6 +321,86 @@ const negativePresetsList = [
 
 const defaultQualityTags = ["masterpiece", "best quality", "highly detailed", "8K resolution", "sharp focus", "professional", "award-winning", "trending on ArtStation"];
 
+const photorealismTagGroups = [
+  {
+    label: "Camera & Sensor",
+    description: "Naming a real camera body grounds the image in photography rather than illustration.",
+    tags: [
+      "shot on Canon EOS R5",
+      "shot on Sony A7R IV",
+      "shot on Nikon Z9",
+      "shot on Hasselblad X2D — medium format",
+      "shot on Leica M11",
+      "shot on Fujifilm GFX 100S — medium format",
+      "shot on Phase One IQ4 — large format",
+      "DSLR photograph",
+      "mirrorless camera photograph",
+    ],
+  },
+  {
+    label: "Human Authenticity",
+    description: "Explicitly instructs the model to render real human characteristics rather than idealized or illustrated features.",
+    tags: [
+      "real person",
+      "real human",
+      "lifelike",
+      "natural facial features",
+      "authentic expression",
+      "natural skin imperfections",
+      "visible pores",
+      "realistic skin texture",
+      "subsurface scattering — light through skin",
+      "realistic eyes with catch lights",
+      "natural hair texture",
+      "candid moment — not posed",
+      "real body proportions",
+    ],
+  },
+  {
+    label: "Photography Technique",
+    description: "Reinforces that this is a photograph taken in the real world, not a rendered or generated image.",
+    tags: [
+      "candid photography",
+      "documentary photography",
+      "editorial photography",
+      "environmental portrait",
+      "available light photography",
+      "natural lighting — no studio flash",
+      "golden hour photography",
+      "street photography",
+      "RAW photograph — unedited",
+      "Kodak Portra 400 film stock",
+      "Fuji Superia 400 film stock",
+      "photojournalism style",
+    ],
+  },
+  {
+    label: "Realism Reinforcers",
+    description: "Direct instructions telling the model what this image is NOT — fights the tendency to produce painted or illustrated results.",
+    tags: [
+      "not a painting",
+      "not an illustration",
+      "not digital art",
+      "not CGI",
+      "not a render",
+      "not animated",
+      "not drawn",
+      "no artistic filter",
+      "no stylization",
+      "hyperrealistic",
+      "ultra-realistic",
+      "indistinguishable from a real photograph",
+    ],
+  },
+];
+
+const antiArtNegativeTags = [
+  "painting", "illustration", "drawing", "sketch", "artwork",
+  "cartoon", "anime", "digital art", "render", "3D", "CGI",
+  "concept art", "artistic", "stylized", "unrealistic", "fake",
+  "artificial", "animated", "illustrated", "painted", "airbrushed",
+];
+
 export function ImagePromptBuilder() {
   const [state, setState] = useState<any>({
     qualityTags: defaultQualityTags,
@@ -346,12 +426,14 @@ export function ImagePromptBuilder() {
     if (state.mood) parts.push(state.mood);
     if (state.colorPalette) parts.push(state.colorPalette);
     if (state.detailLevel) parts.push(state.detailLevel);
+    if (state.photorealismTags?.length > 0) parts.push(state.photorealismTags.join(", "));
     if (state.qualityTags?.length > 0) parts.push(state.qualityTags.join(", "));
 
     let prompt = parts.filter(Boolean).join(", ");
 
     const negatives: string[] = [];
     if (state.negativeTags?.length > 0) negatives.push(state.negativeTags.join(", "));
+    if (state.antiArtNegatives?.length > 0) negatives.push(state.antiArtNegatives.join(", "));
     if (state.customNegatives) negatives.push(state.customNegatives);
 
     if (negatives.length > 0 && prompt.length > 0) {
@@ -527,6 +609,86 @@ export function ImagePromptBuilder() {
                 </div>
               </div>
             </section>
+
+            {/* Photorealism Enhancers */}
+            {(state.primaryStyle === "Photorealistic" || state.primaryStyle === "Cinematic photography") && (
+              <section className="space-y-5 bg-card p-6 rounded-xl border-2 border-primary/40">
+                <div className="flex items-start gap-3">
+                  <Camera className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                  <div>
+                    <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                    <p className="text-sm text-muted-foreground mt-0.5">
+                      These tags fight the AI's tendency to produce painted or illustrated results. Pick from each group to push the output toward a genuine photograph with real-looking people.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  {photorealismTagGroups.map((group) => {
+                    const allSelected = group.tags.every((t) => state.photorealismTags?.includes(t));
+                    return (
+                      <div key={group.label} className="space-y-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{group.label}</span>
+                            {group.description && (
+                              <p className="text-xs text-muted-foreground mt-0.5">{group.description}</p>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => selectAllGroup("photorealismTags", group.tags)}
+                            className="text-xs text-primary hover:underline shrink-0"
+                          >
+                            {allSelected ? "Deselect all" : "Select all"}
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {group.tags.map((tag) => (
+                            <div key={tag} className="flex items-center gap-1.5">
+                              <Checkbox
+                                id={`pr-${tag}`}
+                                checked={state.photorealismTags?.includes(tag) || false}
+                                onCheckedChange={() => toggleArrayItem("photorealismTags", tag)}
+                              />
+                              <label htmlFor={`pr-${tag}`} className="text-sm cursor-pointer whitespace-nowrap">{tag}</label>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="border-t border-border pt-4 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Anti-Art Negatives</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Add these to the negative prompt to explicitly block painting/illustration styles</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => selectAllGroup("antiArtNegatives", antiArtNegativeTags)}
+                      className="text-xs text-primary hover:underline shrink-0"
+                    >
+                      {antiArtNegativeTags.every((t) => state.antiArtNegatives?.includes(t)) ? "Deselect all" : "Select all"}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {antiArtNegativeTags.map((tag) => (
+                      <div key={tag} className="flex items-center gap-1.5">
+                        <Checkbox
+                          id={`aan-${tag}`}
+                          checked={state.antiArtNegatives?.includes(tag) || false}
+                          onCheckedChange={() => toggleArrayItem("antiArtNegatives", tag)}
+                        />
+                        <label htmlFor={`aan-${tag}`} className="text-sm cursor-pointer whitespace-nowrap text-destructive/80">{tag}</label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Composition & Camera */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">

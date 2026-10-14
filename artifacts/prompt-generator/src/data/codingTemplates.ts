@@ -29,9 +29,10 @@ export const codingTemplates = [
     title: "Code Review",
     config: {
       taskType: "Review and audit code",
-      outputFormat: "Multiple approaches (compare tradeoffs)",
-      codeStyle: "Well-commented / verbose",
-      security: true
+      outputFormat: "Code with explanation below",
+      codeStyle: "Idiomatic / best practices",
+      security: true,
+      multiAgentReview: true
     }
   },
   {

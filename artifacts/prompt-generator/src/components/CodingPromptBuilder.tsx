@@ -11,8 +11,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Wand2 } from "lucide-react";
 
 const taskTypes = ["Write new code", "Debug / fix a bug", "Refactor / improve code", "Add a feature to existing code", "Explain how this code works", "Optimize for performance", "Add unit tests", "Write documentation / comments", "Convert between languages", "Review and audit code", "Generate a boilerplate / scaffold", "Design a system architecture"];
-const languages = ["Python", "JavaScript", "TypeScript", "Rust", "Go", "Java", "C++", "C#", "Ruby", "PHP", "Swift", "Kotlin", "SQL", "Bash/Shell", "R", "MATLAB"];
-const frameworks = ["React", "Next.js", "Vue", "Angular", "Svelte", "Express", "FastAPI", "Django", "Flask", "Spring Boot", "Rails", "Laravel", ".NET", "None / Vanilla"];
+const languages = ["HTML5", "CSS3", "Python", "JavaScript", "TypeScript", "JSX", "Rust", "Go", "Java", "C++", "C#", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "Scala", "Elixir", "Perl", "Lua", "Haskell", "Solidity", "SQL", "Bash/Shell", "PowerShell", "R", "MATLAB", "JSON", "YAML", "XML"];
+const frameworks = ["React", "Next.js", "Vue", "Angular", "Svelte", "Web Components", "Tailwind CSS", "Bootstrap", "Express", "FastAPI", "Django", "Flask", "Spring Boot", "Rails", "Laravel", ".NET", "None / Vanilla"];
 const runtimes = ["Browser", "Node.js", "Deno", "Python 3.x", "JVM", "Native / System", "Serverless / Edge", "Mobile (iOS/Android)", "Embedded / IoT"];
 const outputFormats = ["Complete working code only", "Code with inline comments", "Code with explanation below", "Code + unit tests", "Code + documentation + tests", "Pseudocode first then implementation", "Multiple approaches (compare tradeoffs)"];
 const codeStyles = ["Concise / minimal", "Well-commented / verbose", "Idiomatic / best practices", "Beginner-friendly with explanations", "Production-ready / enterprise-grade"];
@@ -54,7 +54,11 @@ export function CodingPromptBuilder() {
     if (state.includeTests) parts.push("Include unit tests using the standard testing framework for this language.");
     if (state.includeTypes) parts.push("Use strict typing / type annotations throughout.");
     if (state.edgeCases) parts.push("Handle edge cases and document them.");
-    if (state.security) parts.push("Flag any security concerns and apply secure coding practices.");
+    if (state.security !== false) parts.push("Check for relevant security risks and use secure defaults; validate untrusted input, avoid exposing secrets, and report any remaining concerns.");
+    if (state.multiAgentReview !== false) {
+      parts.push("Code review: use at least two independent reviewers when multi-agent review is available—one focused on correctness, edge cases, and maintainability, and one on security and privacy. If separate agents are unavailable, perform these as distinct review passes. Report only actionable, evidence-based findings and verify fixes.");
+    }
+    parts.push("Implementation approach: make the smallest change that fully meets the request, follow established project and language best practices, and avoid unnecessary abstractions, dependencies, or complexity unless explicitly requested.");
     if (state.customInstruction) parts.push(`Additional instruction: ${state.customInstruction}`);
     
     return parts.join(" ").trim();
@@ -111,7 +115,7 @@ export function CodingPromptBuilder() {
               <h3 className="text-lg font-semibold border-b border-border pb-2">Language & Stack</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Programming Language</Label>
+                  <Label>Language / Markup / Data Format</Label>
                   <Select value={state.language || ""} onValueChange={(v) => update("language", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..."/></SelectTrigger>
                     <SelectContent>
@@ -269,8 +273,12 @@ export function CodingPromptBuilder() {
                     <Label>Handle edge cases</Label>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Switch checked={!!state.security} onCheckedChange={(v) => update("security", v)} />
-                    <Label>Flag security concerns</Label>
+                    <Switch checked={state.security !== false} onCheckedChange={(v) => update("security", v)} />
+                    <Label>Request security checks (on by default)</Label>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <Switch checked={state.multiAgentReview !== false} onCheckedChange={(v) => update("multiAgentReview", v)} />
+                    <Label>Request independent multi-reviewer code review (on by default)</Label>
                   </div>
                 </div>
                 <div className="space-y-2 mt-4">

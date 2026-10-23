@@ -8,11 +8,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Wand2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Plus, Wand2, X } from "lucide-react";
 
 const taskTypes = ["Write new code", "Debug / fix a bug", "Refactor / improve code", "Add a feature to existing code", "Explain how this code works", "Optimize for performance", "Add unit tests", "Write documentation / comments", "Convert between languages", "Review and audit code", "Generate a boilerplate / scaffold", "Design a system architecture"];
 const languages = ["HTML5", "CSS3", "Python", "JavaScript", "TypeScript", "JSX", "Rust", "Go", "Java", "C++", "C#", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "Scala", "Elixir", "Perl", "Lua", "Haskell", "Solidity", "SQL", "Bash/Shell", "PowerShell", "R", "MATLAB", "JSON", "YAML", "XML"];
-const frameworks = ["React", "Next.js", "Vue", "Angular", "Svelte", "Web Components", "Tailwind CSS", "Bootstrap", "Express", "FastAPI", "Django", "Flask", "Spring Boot", "Rails", "Laravel", ".NET", "None / Vanilla"];
+const frameworks = ["React", "Next.js", "Vue", "Angular", "Svelte", "Web Components", "Tailwind CSS", "Bootstrap", "Express", "FastAPI", "Django", "Flask", "Spring Boot", "Rails", "Laravel", "ASP.NET Core", ".NET", "None / Vanilla"];
 const runtimes = ["Browser", "Node.js", "Deno", "Python 3.x", "JVM", "Native / System", "Serverless / Edge", "Mobile (iOS/Android)", "Embedded / IoT"];
 const outputFormats = ["Complete working code only", "Code with inline comments", "Code with explanation below", "Code + unit tests", "Code + documentation + tests", "Pseudocode first then implementation", "Multiple approaches (compare tradeoffs)"];
 const codeStyles = ["Concise / minimal", "Well-commented / verbose", "Idiomatic / best practices", "Beginner-friendly with explanations", "Production-ready / enterprise-grade"];
@@ -27,15 +28,35 @@ const architectures = ["None / Procedural", "MVC", "Clean Architecture", "Event-
 
 export function CodingPromptBuilder() {
   const [state, setState] = useState<any>({});
+  const [stackLanguage, setStackLanguage] = useState("");
+  const [stackResponsibility, setStackResponsibility] = useState("");
+  const languageStack = Array.isArray(state.languageStack) ? state.languageStack : [];
 
   const generatePrompt = () => {
     const parts = [];
     if (state.taskType || state.description) {
       parts.push(`${state.taskType || "Task"}: ${state.description || "Write code."}`);
     }
-    if (state.language) parts.push(`Language: ${state.language}.`);
+    if (languageStack.length > 0) {
+      parts.push(`Project language stack:\n${languageStack.map((entry: { language: string; responsibility?: string }) =>
+        `- ${entry.language}${entry.responsibility ? `: ${entry.responsibility}` : ""}`
+      ).join("\n")}`);
+      if (state.language && !languageStack.some((entry: { language: string }) => entry.language === state.language)) {
+        parts.push(`Additional language: ${state.language}.`);
+      }
+    } else if (state.language) {
+      parts.push(`Language: ${state.language}.`);
+    }
     if (state.framework) parts.push(`Framework: ${state.framework}.`);
     if (state.runtime) parts.push(`Runtime: ${state.runtime}.`);
+
+    if (languageStack.length > 1) {
+      parts.push("For this multi-language task, trace behavior across language boundaries and API/data contracts. Group code changes or review findings by language, identify integration mismatches, and keep each technology within its assigned responsibility.");
+      const stackLanguages = languageStack.map((entry: { language: string }) => entry.language);
+      if (stackLanguages.includes("C#") && stackLanguages.includes("JavaScript")) {
+        parts.push("For web security, enforce authentication, authorization, and input validation on the trusted C# server; JavaScript-side checks are for usability and must not be treated as a security boundary.");
+      }
+    }
     
     if (state.existingCode) parts.push(`\nExisting code:\n\`\`\`\n${state.existingCode}\n\`\`\`\n`);
     
@@ -65,6 +86,19 @@ export function CodingPromptBuilder() {
   };
 
   const update = (key: string, value: any) => setState((s: any) => ({ ...s, [key]: value }));
+  const addStackLanguage = () => {
+    if (!stackLanguage) return;
+    const remaining = languageStack.filter((entry: { language: string }) => entry.language !== stackLanguage);
+    update("languageStack", [...remaining, { language: stackLanguage, responsibility: stackResponsibility.trim() }]);
+    setStackLanguage("");
+    setStackResponsibility("");
+  };
+
+  const resetPrompt = () => {
+    setState({});
+    setStackLanguage("");
+    setStackResponsibility("");
+  };
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 w-full max-w-[1600px] mx-auto p-4 lg:p-8">
@@ -75,7 +109,11 @@ export function CodingPromptBuilder() {
             <Card 
               key={t.id} 
               className="p-4 cursor-pointer hover:border-primary shrink-0 transition-colors bg-card"
-              onClick={() => setState(t.config)}
+              onClick={() => {
+                setState(t.config);
+                setStackLanguage("");
+                setStackResponsibility("");
+              }}
             >
               <div className="flex items-center gap-2">
                 <Wand2 className="w-4 h-4 text-primary" />
@@ -115,7 +153,7 @@ export function CodingPromptBuilder() {
               <h3 className="text-lg font-semibold border-b border-border pb-2">Language & Stack</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label>Language / Markup / Data Format</Label>
+                  <Label>Primary Language / Markup / Data Format</Label>
                   <Select value={state.language || ""} onValueChange={(v) => update("language", v)}>
                     <SelectTrigger><SelectValue placeholder="Select..."/></SelectTrigger>
                     <SelectContent>
@@ -141,6 +179,66 @@ export function CodingPromptBuilder() {
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+
+              <div className="space-y-3 border-t border-border pt-4">
+                <div>
+                  <h4 className="font-medium">Multi-language project stack</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Add each technology and describe its role. This stack applies to writing, reviewing, and debugging prompts.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto] gap-3 items-end">
+                  <div className="space-y-2">
+                    <Label>Language / technology</Label>
+                    <Select value={stackLanguage} onValueChange={setStackLanguage}>
+                      <SelectTrigger><SelectValue placeholder="Choose a language..." /></SelectTrigger>
+                      <SelectContent>
+                        {languages.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Responsibility</Label>
+                    <Input
+                      placeholder="e.g. frontend markup, server security, browser behavior"
+                      value={stackResponsibility}
+                      onChange={e => setStackResponsibility(e.target.value)}
+                      onKeyDown={e => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          addStackLanguage();
+                        }
+                      }}
+                    />
+                  </div>
+                  <Button type="button" onClick={addStackLanguage} disabled={!stackLanguage} className="gap-2">
+                    <Plus className="w-4 h-4" />
+                    Add
+                  </Button>
+                </div>
+                {languageStack.length > 0 && (
+                  <ul className="space-y-2" aria-label="Project language stack">
+                    {languageStack.map((entry: { language: string; responsibility?: string }) => (
+                      <li key={entry.language} className="flex items-start justify-between gap-3 rounded-lg border border-border bg-muted/30 px-3 py-2">
+                        <span className="text-sm">
+                          <strong>{entry.language}</strong>
+                          {entry.responsibility ? ` — ${entry.responsibility}` : ""}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 shrink-0"
+                          aria-label={`Remove ${entry.language} from project stack`}
+                          onClick={() => update("languageStack", languageStack.filter((item: { language: string }) => item.language !== entry.language))}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </section>
 
@@ -292,7 +390,7 @@ export function CodingPromptBuilder() {
         </ScrollArea>
       </div>
       <div className="lg:col-span-5">
-        <PromptPreview prompt={generatePrompt()} onReset={() => setState({})} />
+        <PromptPreview prompt={generatePrompt()} onReset={resetPrompt} />
       </div>
     </div>
   );

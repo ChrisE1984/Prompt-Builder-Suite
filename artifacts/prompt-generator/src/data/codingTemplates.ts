@@ -36,6 +36,31 @@ export const codingTemplates = [
     }
   },
   {
+    id: "full-stack-web",
+    title: "Full-Stack Web App (HTML + C# + JS)",
+    config: {
+      taskType: "Write new code",
+      description: "Build or update a web app using the responsibilities assigned in this stack.",
+      framework: "ASP.NET Core",
+      languageStack: [
+        {
+          language: "HTML5",
+          responsibility: "Accessible frontend page structure and semantic markup."
+        },
+        {
+          language: "C#",
+          responsibility: "Trusted server-side business logic, authoritative input validation, authentication, authorization, and security enforcement."
+        },
+        {
+          language: "JavaScript",
+          responsibility: "Browser interactions and client-side validation for usability; never rely on it for security enforcement."
+        }
+      ],
+      security: true,
+      multiAgentReview: true
+    }
+  },
+  {
     id: "boilerplate",
     title: "Boilerplate Scaffold",
     config: {

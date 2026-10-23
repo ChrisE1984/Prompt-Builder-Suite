@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Wand2, Camera } from "lucide-react";
+import { SelectAllButton } from "./SelectAllButton";
 
 // Grouped subject types
 const subjectTypeGroups = [
@@ -406,6 +407,10 @@ export function ImagePromptBuilder() {
     qualityTags: defaultQualityTags,
     negativeTags: [],
   });
+  const photorealismSectionTagGroups = [
+    { key: "photorealismTags", tags: photorealismTagGroups.flatMap((group) => group.tags) },
+    { key: "antiArtNegatives", tags: antiArtNegativeTags },
+  ];
 
   const generatePrompt = () => {
     const parts: string[] = [];
@@ -462,6 +467,25 @@ export function ImagePromptBuilder() {
       if (allSelected) return { ...s, [key]: arr.filter((t) => !tags.includes(t)) };
       const merged = [...arr, ...tags.filter((t) => !arr.includes(t))];
       return { ...s, [key]: merged };
+    });
+  };
+
+  const areAllTagSetsSelected = (groups: { key: string; tags: string[] }[]) =>
+    groups.every(({ key, tags }) => tags.every((tag) => state[key]?.includes(tag)));
+
+  const toggleTagSets = (groups: { key: string; tags: string[] }[]) => {
+    const selected = !areAllTagSetsSelected(groups);
+    setState((s: any) => {
+      const updates = Object.fromEntries(groups.map(({ key, tags }) => {
+        const current: string[] = s[key] || [];
+        return [
+          key,
+          selected
+            ? [...current, ...tags.filter((tag) => !current.includes(tag))]
+            : current.filter((tag) => !tags.includes(tag)),
+        ];
+      }));
+      return { ...s, ...updates };
     });
   };
 
@@ -615,8 +639,15 @@ export function ImagePromptBuilder() {
               <section className="space-y-5 bg-card p-6 rounded-xl border-2 border-primary/40">
                 <div className="flex items-start gap-3">
                   <Camera className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <div>
-                    <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-3">
+                      <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                      <SelectAllButton
+                        allSelected={areAllTagSetsSelected(photorealismSectionTagGroups)}
+                        groupLabel="photorealism enhancer options"
+                        onClick={() => toggleTagSets(photorealismSectionTagGroups)}
+                      />
+                    </div>
                     <p className="text-sm text-muted-foreground mt-0.5">
                       These tags fight the AI's tendency to produce painted or illustrated results. Pick from each group to push the output toward a genuine photograph with real-looking people.
                     </p>
@@ -825,7 +856,14 @@ export function ImagePromptBuilder() {
 
             {/* Quality Tags */}
             <section className="space-y-5 bg-card p-6 rounded-xl border border-border">
-              <h3 className="text-lg font-semibold border-b border-border pb-2">Quality Tags</h3>
+              <div className="flex items-center justify-between gap-3 border-b border-border pb-2">
+                <h3 className="text-lg font-semibold">Quality Tags</h3>
+                <SelectAllButton
+                  allSelected={allQualityTags.every((tag) => state.qualityTags?.includes(tag))}
+                  groupLabel="quality tags"
+                  onClick={() => selectAllGroup("qualityTags", allQualityTags)}
+                />
+              </div>
               <p className="text-sm text-muted-foreground -mt-2">
                 Select tags to append to your prompt. Each group can be selected individually or all at once.
               </p>

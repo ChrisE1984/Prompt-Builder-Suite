@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { Plus, Wand2, X } from "lucide-react";
+import { SelectAllButton } from "./SelectAllButton";
 
 const taskTypes = ["Write new code", "Debug / fix a bug", "Refactor / improve code", "Add a feature to existing code", "Explain how this code works", "Optimize for performance", "Add unit tests", "Write documentation / comments", "Convert between languages", "Review and audit code", "Generate a boilerplate / scaffold", "Design a system architecture"];
 const languages = ["HTML5", "CSS3", "Python", "JavaScript", "TypeScript", "JSX", "Rust", "Go", "Java", "C++", "C#", "Ruby", "PHP", "Swift", "Kotlin", "Dart", "Scala", "Elixir", "Perl", "Lua", "Haskell", "Solidity", "SQL", "Bash/Shell", "PowerShell", "R", "MATLAB", "JSON", "YAML", "XML"];
@@ -31,6 +32,14 @@ export function CodingPromptBuilder() {
   const [stackLanguage, setStackLanguage] = useState("");
   const [stackResponsibility, setStackResponsibility] = useState("");
   const languageStack = Array.isArray(state.languageStack) ? state.languageStack : [];
+  const advancedToggleValues = [
+    !!state.includeTests,
+    !!state.includeTypes,
+    !!state.edgeCases,
+    state.security !== false,
+    state.multiAgentReview !== false,
+  ];
+  const allAdvancedSelected = advancedToggleValues.every(Boolean);
 
   const generatePrompt = () => {
     const parts = [];
@@ -86,6 +95,17 @@ export function CodingPromptBuilder() {
   };
 
   const update = (key: string, value: any) => setState((s: any) => ({ ...s, [key]: value }));
+  const toggleAllAdvanced = () => {
+    const enabled = !allAdvancedSelected;
+    setState((s: any) => ({
+      ...s,
+      includeTests: enabled,
+      includeTypes: enabled,
+      edgeCases: enabled,
+      security: enabled,
+      multiAgentReview: enabled,
+    }));
+  };
   const addStackLanguage = () => {
     if (!stackLanguage) return;
     const remaining = languageStack.filter((entry: { language: string }) => entry.language !== stackLanguage);
@@ -357,6 +377,13 @@ export function CodingPromptBuilder() {
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Advanced</h3>
               <div className="space-y-4">
+                <div className="flex justify-end">
+                  <SelectAllButton
+                    allSelected={allAdvancedSelected}
+                    groupLabel="advanced coding options"
+                    onClick={toggleAllAdvanced}
+                  />
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="flex items-center gap-3">
                     <Switch checked={!!state.includeTests} onCheckedChange={(v) => update("includeTests", v)} />

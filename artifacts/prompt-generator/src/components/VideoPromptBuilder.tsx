@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
+import { SelectAllButton } from "./SelectAllButton";
 import { Wand2, Camera } from "lucide-react";
 
 const shotTypes = [
@@ -396,6 +397,8 @@ type VideoState = {
   antiCGINegatives?: string[];
 };
 
+type VideoTagField = "photorealismTags" | "antiCGINegatives";
+
 const defaultState: VideoState = {
   motionSmoothingOff: true,
   hfrOff: false,
@@ -406,9 +409,32 @@ const defaultState: VideoState = {
 
 export function VideoPromptBuilder() {
   const [state, setState] = useState<VideoState>(defaultState);
+  const photorealismSectionTagGroups: { key: VideoTagField; tags: string[] }[] = [
+    { key: "photorealismTags", tags: videoPhotorealismTagGroups.flatMap((group) => group.tags) },
+    { key: "antiCGINegatives", tags: videoAntiCGINegatives },
+  ];
+  const playbackFlagValues = [
+    state.motionSmoothingOff,
+    state.hfrOff,
+    state.hfrOn,
+    state.practicalLights,
+    state.handheldShake,
+  ];
+  const allPlaybackFlagsSelected = playbackFlagValues.every(Boolean);
 
   const update = (key: keyof VideoState, value: string | boolean) =>
     setState((s) => ({ ...s, [key]: value }));
+  const toggleAllPlaybackFlags = () => {
+    const enabled = !allPlaybackFlagsSelected;
+    setState((s) => ({
+      ...s,
+      motionSmoothingOff: enabled,
+      hfrOff: enabled,
+      hfrOn: enabled,
+      practicalLights: enabled,
+      handheldShake: enabled,
+    }));
+  };
 
   const toggleArrayItem = (key: keyof VideoState, item: string) => {
     setState((s) => {
@@ -424,6 +450,25 @@ export function VideoPromptBuilder() {
       const allSelected = tags.every((t) => arr.includes(t));
       if (allSelected) return { ...s, [key]: arr.filter((t) => !tags.includes(t)) };
       return { ...s, [key]: [...arr, ...tags.filter((t) => !arr.includes(t))] };
+    });
+  };
+
+  const areAllTagSetsSelected = (groups: { key: VideoTagField; tags: string[] }[]) =>
+    groups.every(({ key, tags }) => tags.every((tag) => (state[key] || []).includes(tag)));
+
+  const toggleTagSets = (groups: { key: VideoTagField; tags: string[] }[]) => {
+    const selected = !areAllTagSetsSelected(groups);
+    setState((s) => {
+      const updates: Partial<VideoState> = {};
+      for (const { key, tags } of groups) {
+        const current = s[key] || [];
+        const next = selected
+          ? [...current, ...tags.filter((tag) => !current.includes(tag))]
+          : current.filter((tag) => !tags.includes(tag));
+        if (key === "photorealismTags") updates.photorealismTags = next;
+        else updates.antiCGINegatives = next;
+      }
+      return { ...s, ...updates };
     });
   };
 
@@ -718,8 +763,15 @@ export function VideoPromptBuilder() {
             <section className="space-y-5 bg-card p-6 rounded-xl border-2 border-primary/40">
               <div className="flex items-start gap-3">
                 <Camera className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                <div>
-                  <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-lg font-semibold">Photorealism Enhancers</h3>
+                    <SelectAllButton
+                      allSelected={areAllTagSetsSelected(photorealismSectionTagGroups)}
+                      groupLabel="photorealism enhancer options"
+                      onClick={() => toggleTagSets(photorealismSectionTagGroups)}
+                    />
+                  </div>
                   <p className="text-sm text-muted-foreground mt-0.5">
                     AI video models default to synthetic-looking output. These tags push the model toward real film texture, natural human motion, and genuine cinematography — away from the uncanny valley.
                   </p>
@@ -798,6 +850,13 @@ export function VideoPromptBuilder() {
               <p className="text-sm text-muted-foreground -mt-2">
                 These switches add explicit technical directives — important for AI video models that may default to unwanted processing.
               </p>
+              <div className="flex justify-end">
+                <SelectAllButton
+                  allSelected={allPlaybackFlagsSelected}
+                  groupLabel="playback flags"
+                  onClick={toggleAllPlaybackFlags}
+                />
+              </div>
               <div className="space-y-5">
                 <div className="flex items-center justify-between">
                   <div>

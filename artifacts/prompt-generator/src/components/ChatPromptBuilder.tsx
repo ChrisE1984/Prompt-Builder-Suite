@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Wand2, FlaskConical } from "lucide-react";
+import { SelectAllButton } from "./SelectAllButton";
 
 const failureProbeLibrary = [
   {
@@ -261,6 +262,17 @@ const sourceTypes = [
 
 export function ChatPromptBuilder() {
   const [state, setState] = useState<any>({});
+  const criticalReasoningFields = [
+    "chainOfThought", "showReasoning", "challengeAssumptions", "steelMan",
+    "logicalFallacies", "internalConsistency", "strongestCounter",
+    "correlationCausation", "occamsRazor", "factOpinion", "argumentStrength",
+    "flagUnverified",
+  ];
+  const sourceCitationFields = [
+    "noFabrication", "admitUncertainty", "verifyCitation", "noParaphrasedFacts",
+    "flagUncited", "preferPrimary", "explainSourceChoice",
+  ];
+  const additionalModifierFields = ["multiplePerspectives", "requestConfidence", "formatReminder"];
 
   const generatePrompt = () => {
     const parts: string[] = [];
@@ -330,6 +342,14 @@ export function ChatPromptBuilder() {
   };
 
   const update = (key: string, value: any) => setState((s: any) => ({ ...s, [key]: value }));
+  const areAllEnabled = (fields: string[]) => fields.every((field) => !!state[field]);
+  const toggleAll = (fields: string[]) => {
+    const enabled = !areAllEnabled(fields);
+    setState((s: any) => ({
+      ...s,
+      ...Object.fromEntries(fields.map((field) => [field, enabled])),
+    }));
+  };
 
   const SwitchRow = ({ field, label, description }: { field: string; label: string; description?: string }) => (
     <div className="flex items-start justify-between gap-4 py-1">
@@ -527,6 +547,13 @@ export function ChatPromptBuilder() {
               <p className="text-sm text-muted-foreground -mt-1">
                 These directives instruct the AI to rigorously examine its own arguments before responding.
               </p>
+              <div className="flex justify-end">
+                <SelectAllButton
+                  allSelected={areAllEnabled(criticalReasoningFields)}
+                  groupLabel="critical reasoning options"
+                  onClick={() => toggleAll(criticalReasoningFields)}
+                />
+              </div>
               <div className="space-y-3 divide-y divide-border">
                 <div className="pt-1 space-y-3">
                   <SwitchRow
@@ -599,6 +626,13 @@ export function ChatPromptBuilder() {
               <p className="text-sm text-muted-foreground -mt-1">
                 Control exactly how the AI handles citations, source verification, and intellectual honesty about what it does and does not know.
               </p>
+              <div className="flex justify-end">
+                <SelectAllButton
+                  allSelected={areAllEnabled(sourceCitationFields)}
+                  groupLabel="source and citation options"
+                  onClick={() => toggleAll(sourceCitationFields)}
+                />
+              </div>
 
               <div className="space-y-3 divide-y divide-border">
                 <div className="pt-1 space-y-3">
@@ -742,6 +776,13 @@ export function ChatPromptBuilder() {
             {/* Additional Modifiers */}
             <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
               <h3 className="text-lg font-semibold border-b border-border pb-2">Additional Modifiers</h3>
+              <div className="flex justify-end">
+                <SelectAllButton
+                  allSelected={areAllEnabled(additionalModifierFields)}
+                  groupLabel="additional modifiers"
+                  onClick={() => toggleAll(additionalModifierFields)}
+                />
+              </div>
               <div className="space-y-3">
                 <SwitchRow
                   field="multiplePerspectives"

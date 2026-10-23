@@ -26,6 +26,11 @@ const codeQualities = ["Quick prototype / MVP", "Clean code standards", "Product
 const commentsStyles = ["No comments", "Minimal inline comments", "Full JSDoc / docstring", "Explain every non-obvious line"];
 const namingConventions = ["camelCase", "snake_case", "PascalCase", "kebab-case", "Follow language defaults"];
 const architectures = ["None / Procedural", "MVC", "Clean Architecture", "Event-driven", "Functional", "Object-oriented", "Microservices"];
+const folderLayouts = [
+  "Purpose-based (components, services, tests)",
+  "Feature-based (group by feature or domain)",
+  "Layer-based (UI, business logic, data, tests)",
+];
 
 export function CodingPromptBuilder() {
   const [state, setState] = useState<any>({});
@@ -40,6 +45,13 @@ export function CodingPromptBuilder() {
     state.multiAgentReview !== false,
   ];
   const allAdvancedSelected = advancedToggleValues.every(Boolean);
+  const organizationChecksSelected = [
+    state.avoidGodFiles !== false,
+    state.organizeFolders !== false,
+    state.separateConcerns !== false,
+    state.verifyFileStructure !== false,
+  ];
+  const allOrganizationChecksSelected = organizationChecksSelected.every(Boolean);
 
   const generatePrompt = () => {
     const parts = [];
@@ -88,6 +100,24 @@ export function CodingPromptBuilder() {
     if (state.multiAgentReview !== false) {
       parts.push("Code review: use at least two independent reviewers when multi-agent review is available—one focused on correctness, edge cases, and maintainability, and one on security and privacy. If separate agents are unavailable, perform these as distinct review passes. Report only actionable, evidence-based findings and verify fixes.");
     }
+    if (state.avoidGodFiles !== false) {
+      parts.push("Never create a god file or monolithic module. Keep each file cohesive and focused on a clear responsibility. Split unrelated responsibilities into modules when the project warrants it; do not split files solely to satisfy an arbitrary line count.");
+    }
+    if (state.organizeFolders !== false) {
+      parts.push(`Folder organization: prefer ${state.folderLayout || folderLayouts[0]}. Follow the existing project structure first; for substantial multi-file work, organize related files in multiple meaningful folders instead of placing everything in the project root. Do not create empty, redundant, or artificial folders for a small change.`);
+    }
+    if (state.separateConcerns !== false) {
+      parts.push("Separate concerns: keep presentation, business logic, data access, shared types, and tests in appropriate modules and locations, following the repository's conventions.");
+    }
+    if (state.verifyFileStructure !== false) {
+      parts.push("Final structure check: review the changed-file and folder tree, verify every referenced path and import exists, and check for orphaned or duplicate files. If a single-file solution is appropriate, keep it single-file and briefly explain why.");
+    }
+    const fileReviewThreshold = Number(state.fileReviewThreshold ?? 400);
+    if (Number.isFinite(fileReviewThreshold) && fileReviewThreshold > 0) {
+      parts.push(`Soft file-size review threshold: ${fileReviewThreshold} lines. Treat this only as a review trigger—not a hard cap or an automatic split rule—and split only when responsibility, cohesion, or maintainability calls for it.`);
+    } else {
+      parts.push("File-size review: use cohesion and maintainability rather than a fixed line-count limit.");
+    }
     parts.push("Implementation approach: make the smallest change that fully meets the request, follow established project and language best practices, and avoid unnecessary abstractions, dependencies, or complexity unless explicitly requested.");
     if (state.customInstruction) parts.push(`Additional instruction: ${state.customInstruction}`);
     
@@ -104,6 +134,16 @@ export function CodingPromptBuilder() {
       edgeCases: enabled,
       security: enabled,
       multiAgentReview: enabled,
+    }));
+  };
+  const toggleAllOrganizationChecks = () => {
+    const enabled = !allOrganizationChecksSelected;
+    setState((s: any) => ({
+      ...s,
+      avoidGodFiles: enabled,
+      organizeFolders: enabled,
+      separateConcerns: enabled,
+      verifyFileStructure: enabled,
     }));
   };
   const addStackLanguage = () => {
@@ -409,6 +449,85 @@ export function CodingPromptBuilder() {
                 <div className="space-y-2 mt-4">
                   <Label>Custom Instruction</Label>
                   <Textarea placeholder="Any other instruction, constraint, or style preference..." value={state.customInstruction || ""} onChange={e => update('customInstruction', e.target.value)} />
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-4 bg-card p-6 rounded-xl border border-border">
+              <div className="flex items-start justify-between gap-4 border-b border-border pb-2">
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-semibold">Code Organization &amp; Checks</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    Add structural best-practice instructions and a final project-layout review to the generated prompt.
+                  </p>
+                </div>
+                <SelectAllButton
+                  allSelected={allOrganizationChecksSelected}
+                  groupLabel="code organization checks"
+                  onClick={toggleAllOrganizationChecks}
+                />
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <Switch checked={state.avoidGodFiles !== false} onCheckedChange={(v) => update("avoidGodFiles", v)} />
+                  <div>
+                    <Label>Never create a god file or monolithic module</Label>
+                    <p className="text-xs text-muted-foreground">Keep files focused; split by responsibility, not by arbitrary size.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Switch checked={state.organizeFolders !== false} onCheckedChange={(v) => update("organizeFolders", v)} />
+                  <div>
+                    <Label>Use multiple purpose-based folders when appropriate</Label>
+                    <p className="text-xs text-muted-foreground">For substantial multi-file work, avoid putting every file in the project root.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Switch checked={state.separateConcerns !== false} onCheckedChange={(v) => update("separateConcerns", v)} />
+                  <div>
+                    <Label>Separate UI, business logic, data access, and tests</Label>
+                    <p className="text-xs text-muted-foreground">Follow the project's existing conventions and keep responsibilities clear.</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Switch checked={state.verifyFileStructure !== false} onCheckedChange={(v) => update("verifyFileStructure", v)} />
+                  <div>
+                    <Label>Check the final file tree and imports</Label>
+                    <p className="text-xs text-muted-foreground">Confirm referenced paths exist and no duplicate or orphaned files remain.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div className="space-y-2">
+                  <Label>Folder organization preference</Label>
+                  <Select value={state.folderLayout || folderLayouts[0]} onValueChange={(v) => update("folderLayout", v)}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {folderLayouts.map((layout) => <SelectItem key={layout} value={layout}>{layout}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="file-review-threshold">Soft file review threshold (lines)</Label>
+                  <Input
+                    id="file-review-threshold"
+                    type="number"
+                    min={0}
+                    max={5000}
+                    step={1}
+                    value={state.fileReviewThreshold ?? 400}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      const threshold = Number(value);
+                      update(
+                        "fileReviewThreshold",
+                        value === "" ? "" : Number.isFinite(threshold) ? Math.min(5000, Math.max(0, threshold)) : "",
+                      );
+                    }}
+                  />
+                  <p className="text-xs text-muted-foreground">Default 400; use 0 for no fixed threshold. This prompts a review, not an automatic split.</p>
                 </div>
               </div>
             </section>

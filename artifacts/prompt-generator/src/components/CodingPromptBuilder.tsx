@@ -193,7 +193,7 @@ export function CodingPromptBuilder() {
                     <Label>Language / technology</Label>
                     <Select value={stackLanguage} onValueChange={setStackLanguage}>
                       <SelectTrigger><SelectValue placeholder="Choose a language..." /></SelectTrigger>
-                      <SelectContent>
+                      <SelectContent className="language-options-content">
                         {languages.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
                       </SelectContent>
                     </Select>

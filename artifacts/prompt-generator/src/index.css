@@ -114,12 +114,14 @@
 .language-options-content [data-radix-select-viewport] {
   height: min(16rem, calc(100dvh - 8rem)) !important;
   overflow-y: scroll !important;
-  scrollbar-width: thin;
-  scrollbar-color: hsl(var(--muted-foreground) / 0.65) transparent;
+  scrollbar-width: thin !important;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.65) transparent !important;
+  -ms-overflow-style: auto !important;
 }
 
 .language-options-content [data-radix-select-viewport]::-webkit-scrollbar {
-  width: 8px;
+  display: block !important;
+  width: 8px !important;
 }
 
 .language-options-content [data-radix-select-viewport]::-webkit-scrollbar-thumb {

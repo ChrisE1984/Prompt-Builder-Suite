@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { REPLIT_ALLOWED_HOSTS } from "./src/lib/security";
 
 const rawPort = process.env.PORT;
 
@@ -62,7 +63,7 @@ export default defineConfig({
     port,
     strictPort: true,
     host: "0.0.0.0",
-    allowedHosts: true,
+    allowedHosts: [...REPLIT_ALLOWED_HOSTS],
     fs: {
       strict: true,
     },
@@ -70,6 +71,6 @@ export default defineConfig({
   preview: {
     port,
     host: "0.0.0.0",
-    allowedHosts: true,
+    allowedHosts: [...REPLIT_ALLOWED_HOSTS],
   },
 });

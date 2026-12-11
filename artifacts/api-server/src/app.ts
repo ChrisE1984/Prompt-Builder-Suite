@@ -1,10 +1,10 @@
-import express, { type Express } from "express";
-import pinoHttp from "pino-http";
-import router from "./routes";
-import { logger } from "./lib/logger";
-import { securityHeaders } from "./middlewares/security-headers";
+import express from "express";
+import { pinoHttp } from "pino-http";
+import router from "./routes/index.js";
+import { logger } from "./lib/logger.js";
+import { securityHeaders } from "./middlewares/security-headers.js";
 
-const app: Express = express();
+const app = express();
 app.disable("x-powered-by");
 
 app.use(
